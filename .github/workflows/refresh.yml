@@ -45,5 +45,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: worldlens-site
+          name: orbichron-site
           path: artifact
