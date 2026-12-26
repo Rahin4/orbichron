@@ -24,7 +24,11 @@ for (const [key, value] of Object.entries({ site_url: siteUrl, backup_site_url: 
 
 const siteHost = new URL(siteUrl).host;
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const corsOrigins = [siteUrl, backupUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'].join(',');
+// Local dev + `vite preview` ports (5173 dev server, 4173 preview). The
+// preview build points at the live API, so these origins must be allowed
+// or the browser blocks every request with "Failed to fetch".
+const localOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:4173', 'http://127.0.0.1:4173'];
+const corsOrigins = [siteUrl, backupUrl, ...localOrigins].join(',');
 
 const proxyConfig = {
   name: new URL(apiProxy).hostname.split('.')[0],
@@ -34,7 +38,7 @@ const proxyConfig = {
   vars: {
     API_ORIGIN: apiOrigin,
     CORS_ORIGINS: corsOrigins,
-    CORS_ORIGIN_REGEX: '^https://([a-z0-9-]+\\.)?' + escapeRegex(siteHost) + '$',
+    CORS_ORIGIN_REGEX: '^(https://([a-z0-9-]+\\.)?' + escapeRegex(siteHost) + '|http://(localhost|127\\.0\\.0\\.1):[0-9]+)$',
   },
   // Every 5 minutes: keeps the Render free API awake so it does not sleep and
   // re-download the warehouse from B2 on the next visitor's request.

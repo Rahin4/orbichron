@@ -286,7 +286,7 @@ export default function MapChart({
       frameRef.current = null;
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const dpr = (window.devicePixelRatio || 1);
+      const dpr = (window.matchMedia('(pointer: coarse)').matches ? Math.min(window.devicePixelRatio || 1, 2) : (window.devicePixelRatio || 1));
       drawTo(canvas.getContext('2d')!, sizeRef.current.w, sizeRef.current.h, dpr);
     });
   };
@@ -300,7 +300,7 @@ export default function MapChart({
   useEffect(() => {
     const el = wrapRef.current, canvas = canvasRef.current;
     if (!el || !canvas) return;
-    const dpr = (window.devicePixelRatio || 1);
+    const dpr = (window.matchMedia('(pointer: coarse)').matches ? Math.min(window.devicePixelRatio || 1, 2) : (window.devicePixelRatio || 1));
     const apply = () => {
       const w = Math.max(160, el.clientWidth);
       sizeRef.current = { w, h: height };
@@ -567,7 +567,7 @@ export default function MapChart({
           )}
           <p className="map-hover-foot">
             <span>{sourceName}</span>
-            <span className="map-hover-open">Double-click for full profile →</span>
+            <button type="button" className="map-hover-open-btn" onClick={(e) => { e.stopPropagation(); onSelectCountry(hoverIso); }}>Open profile →</button><span className="map-hover-open">Double-click for full profile →</span>
           </p>
         </div>
       ) : null}

@@ -3,6 +3,7 @@ import { niceTicks, shortenLabel, tickFormat } from '../lib/format';
 import { chartTheme, SERIES_COLORS } from '../lib/theme';
 import { useTheme } from '../lib/theme-context';
 import { useChartWidth } from './useChartWidth';
+import { useMediaQuery } from '../lib/hooks';
 
 export interface BarItem { id: string; label: string; title?: string; value: number; color?: string; note?: string; }
 
@@ -12,7 +13,7 @@ interface Props { items: BarItem[]; format: (value: number) => string; height?: 
 export default function BarChart({ items, format, height = 320, xTitle, compact = false, onSelect }: Props) {
   const { isDark } = useTheme();
   const t = chartTheme(isDark);
-  const { ref, width } = useChartWidth();
+  const { ref, width } = useChartWidth(); const narrow = useMediaQuery('(max-width: 760px)');
   const ordered = useMemo(() => [...items].sort((a, b) => b.value - a.value), [items]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
@@ -52,6 +53,7 @@ export default function BarChart({ items, format, height = 320, xTitle, compact 
         {xTitle ? <text x={labelW + plotW / 2} y={effHeight - 4} textAnchor="middle" fontSize="11" fill={t.muted}>{xTitle}</text> : null}
       </svg>
       {hoverItem && hoverItem.id !== selectedId ? <p className="bars-selected-hint" role="status"><strong>{hoverItem.label}</strong> · {format(hoverItem.value)}{hoverItem.note ? ' · ' + hoverItem.note : ''}</p> : null}
+      {narrow && selectedItem && onSelect ? <p><button type="button" className="chart-open-btn" onClick={() => onSelect(selectedItem.id)}>Open full profile →</button></p> : null}
       {selectedItem ? <p className="bars-selected-hint" role="status"><strong>{selectedItem.label}</strong> · {format(selectedItem.value)} — double-click / double-tap to open the full profile →</p> : null}
     </div>);
 }

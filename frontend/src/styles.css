@@ -4029,3 +4029,45 @@ img, svg, canvas { max-width: 100%; }
   .map-color-row { display: none !important; }
   .map-year-corner { display: none !important; }
 }
+/* ==== Mobile usability pass (2026-12-26): touch targets, safe areas, dvh,
+   landscape, table affordance. Desktop (>760px fine pointer) unaffected. ==== */
+.map-hover-open-btn { display: none; }
+.chart-open-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; margin-top: 6px; padding: 8px 18px;
+  border: 0; border-radius: 999px; background: var(--accent); color: #fff;
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+@media (max-width: 760px) {
+  .topbar { margin-top: calc(8px + env(safe-area-inset-top, 0px)); }
+  .main {
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+  }
+  .footer { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .chip button { width: 44px; height: 44px; flex: none; }
+  .export-chip { min-height: 44px; }
+  .map-color-row .seg-btn, .map-play .scale-control .seg-btn { min-height: 44px; }
+  .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
+  .mp-item { min-height: 44px; }
+  .footer-col a { display: flex; align-items: center; min-height: 44px; }
+  .dropdown-panel { max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); }
+  .dropdown-list { max-height: min(480px, calc(100vh - 230px)); max-height: min(480px, calc(100dvh - 230px)); }
+  .table-scroll { box-shadow: inset -16px 0 14px -12px rgba(2, 44, 74, 0.35); }
+  .data-table th:first-child, .data-table td:first-child {
+    position: sticky; left: 0; z-index: 2; background: var(--surface);
+  }
+  .map-hover-card { padding-bottom: calc(9px + env(safe-area-inset-bottom, 0px)); }
+  .map-hover-open-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 8px 16px; border: 0; border-radius: 999px;
+    background: var(--accent); color: #fff; font: inherit; font-size: 0.85rem;
+    font-weight: 700; pointer-events: auto; cursor: pointer;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .main { padding-top: 10px; }
+  .explore-hero-lede, .explore-hero-live { display: none; }
+  .explore-hero .hero-brand { display: none; }
+  .explore-hero-cool { padding: 16px; }
+}

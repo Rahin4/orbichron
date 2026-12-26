@@ -11,7 +11,7 @@ export default function SourcesPage() {
   });
   if (sourcesQuery.isLoading) return <Loading label="Loading sources…" />;
   if (sourcesQuery.isError || !sourcesQuery.data) {
-    return <ErrorBox message={sourcesQuery.error?.message ?? 'Unknown error'} onRetry={() => sourcesQuery.refetch()} />;
+    return <ErrorBox message={sourcesQuery.error} onRetry={() => sourcesQuery.refetch()} />;
   }
 
   const sources = sourcesQuery.data.sources;

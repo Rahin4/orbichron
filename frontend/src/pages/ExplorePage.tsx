@@ -291,6 +291,8 @@ export default function ExplorePage() {
   const { params, set } = useQueryState();
   const { isDark } = useTheme();
   const narrow = useMediaQuery('(max-width: 760px)');
+  const shortLandscape = useMediaQuery('(max-height: 500px) and (orientation: landscape)');
+  const mapHeight = shortLandscape ? 360 : narrow ? 620 : 520;
   const t = chartTheme(isDark);
   const queryClient = useQueryClient();
 
@@ -466,7 +468,7 @@ export default function ExplorePage() {
     return <Loading label="Loading indicator catalogue…" />;
   }
   if (catalogQuery.isError || !catalog) {
-    return <ErrorBox message={catalogQuery.error?.message ?? 'Unknown error'} onRetry={() => catalogQuery.refetch()} />;
+    return <ErrorBox message={catalogQuery.error} onRetry={() => catalogQuery.refetch()} />;
   }
   if (!indicator) {
     return (
@@ -643,7 +645,7 @@ export default function ExplorePage() {
           aria-label={`World map of ${indicator.name} in ${currentYear ?? ''}`}
         >
           {mapToolbar}
-          <ErrorBox message={mapQuery.error?.message ?? 'Unknown error'} onRetry={() => mapQuery.refetch()} />
+          <ErrorBox message={mapQuery.error} onRetry={() => mapQuery.refetch()} />
         </section>
       ) : (
         <>
@@ -706,9 +708,9 @@ export default function ExplorePage() {
                 </span>
               </div>
               {mapQuery.isLoading && !mapData ? (
-                <ChartSkeleton height={narrow ? 620 : 520} />
+                <ChartSkeleton height={mapHeight} />
               ) : (
-                <Suspense fallback={<ChartSkeleton height={narrow ? 620 : 520} />}>
+                <Suspense fallback={<ChartSkeleton height={mapHeight} />}>
                   {mapData ? (
                     <MapChart
                       values={mapData.values}
@@ -722,7 +724,7 @@ export default function ExplorePage() {
                       region={region}
                       colorMode={colorMode}
                       compact={narrow}
-                      height={narrow ? 620 : 520}
+                      height={mapHeight}
                       onSelectCountry={(iso3) => navigate(`/country/${iso3}`)}
                     />
                   ) : null}

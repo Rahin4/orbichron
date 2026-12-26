@@ -2,7 +2,7 @@
    Repeat visits render instantly from cache and refresh quietly in
    the background. Static hashed assets are immutable already, so
    they are left entirely to the HTTP cache. */
-const CACHE = 'orbichron-api-v2';
+const CACHE = 'orbichron-api-v3';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {

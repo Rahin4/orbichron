@@ -11,7 +11,14 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 5 * 60_000,
       refetchOnWindowFocus: false,
-      retry: 1,
+      // Retry network failures and 5xx (e.g. the free Render API waking up)
+      // with backoff; 4xx like 404/422 will not fix themselves, so fail fast.
+      retry: (failureCount, error) => {
+        const status = (error as { status?: number })?.status;
+        if (typeof status === 'number' && status >= 400 && status < 500) return false;
+        return failureCount < 3;
+      },
+      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
     },
   },
 });
@@ -77,7 +84,7 @@ window.addEventListener('error', (event) => {
   }
 }, true);
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(window.location.origin)) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register('/sw.js').then((reg) => {
     // wl-sw-check: pick up a new service worker promptly on return visits.

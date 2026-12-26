@@ -9,9 +9,11 @@ const rootDir = fileURLToPath(new URL('..', import.meta.url));
 const siteConfig = JSON.parse(readFileSync(resolve(rootDir, 'site.config.json'), 'utf8')) as {
   site_url: string;
   api_proxy_origin: string;
+  api_origin?: string;
 };
 const SITE_URL = String(siteConfig.site_url).replace(/\/+$/, '');
 const API_BASE = String(siteConfig.api_proxy_origin).replace(/\/+$/, '');
+const API_ORIGIN = String(siteConfig.api_origin ?? '').replace(/\/+$/, '');
 
 // NOTE: Plotly bundles (plotly-geo ~1.34MB, plotly-cartesian ~1.35MB) are
 // intentionally NOT preloaded in index.html. Each chart component is
@@ -80,10 +82,21 @@ export default defineConfig({
   plugins: [react(), siteMeta(), pages404()],
   define: {
     __API_BASE__: JSON.stringify(API_BASE),
+    __API_ORIGIN__: JSON.stringify(API_ORIGIN),
   },
   server: {
     host: '127.0.0.1',
     port: 5173,
+    proxy: {
+      '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true },
+    },
+  },
+  // Preview serves the production build, whose API base is the live Worker.
+  // Proxy /api to the local backend too, so preview works without relying on
+  // the Worker's CORS allow-list for the preview origin.
+  preview: {
+    host: '127.0.0.1',
+    port: 4173,
     proxy: {
       '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true },
     },

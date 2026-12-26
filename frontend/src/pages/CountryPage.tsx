@@ -92,7 +92,7 @@ export default function CountryPage() {
           message={
             notFound
               ? `No economy with the code “${iso3}”. Search for a country by name in the top bar.`
-              : (profileQuery.error?.message ?? 'Unknown error')
+              : (profileQuery.error ?? 'Unknown error')
           }
           onRetry={notFound ? undefined : () => profileQuery.refetch()}
         />

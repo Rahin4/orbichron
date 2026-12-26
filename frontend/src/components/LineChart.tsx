@@ -3,6 +3,7 @@ import { axisTitle, formatValue, niceTicks, shortenLabel, tickFormat } from '../
 import { chartTheme } from '../lib/theme';
 import { useTheme } from '../lib/theme-context';
 import { useChartWidth } from './useChartWidth';
+import { useMediaQuery } from '../lib/hooks';
 
 export interface LineSeries { name: string; points: [number, number][]; color?: string; dash?: 'solid' | 'dot' | 'dash'; }
 
@@ -10,7 +11,7 @@ interface Props { series: LineSeries[]; onSelectPoint?: (seriesName: string, yea
 
 /** Time-series lines (lightweight SVG). Single click selects a point; double-click/double-tap opens it. */
 export default function LineChart({ series, unit, decimals, yTitle, height = 360, xTitle = 'Year', compact = false, onSelectPoint, onOpenPoint }: Props) {
-  const { isDark } = useTheme(); const t = chartTheme(isDark); const { ref, width } = useChartWidth();
+  const { isDark } = useTheme(); const t = chartTheme(isDark); const { ref, width } = useChartWidth(); const narrow = useMediaQuery('(max-width: 760px)');
   const lastClickRef = useRef<{ name: string; time: number } | null>(null);
   const [selected, setSelected] = useState<{ name: string; year: number; value: number } | null>(null);
   const [hover, setHover] = useState<{ name: string; year: number; value: number } | null>(null);
@@ -54,6 +55,7 @@ export default function LineChart({ series, unit, decimals, yTitle, height = 360
         <text x={left + plotW / 2} y={height - 3} textAnchor="middle" fontSize="11" fill={t.muted}>{xTitle}</text>
         <text x={14} y={top + plotH / 2} textAnchor="middle" fontSize="11" fill={t.muted} transform={"rotate(-90 14 " + (top + plotH / 2) + ")"}>{yTitle ?? axisTitle(unit)}</text>
       </svg>
+      {narrow && shown && onOpenPoint && selected && shown.name === selected.name && shown.year === selected.year ? <p><button type="button" className="chart-open-btn" onClick={() => onOpenPoint(selected.name, selected.year, selected.value)}>Open full profile →</button></p> : null}
       {shown ? <p className="bars-selected-hint" role="status"><strong>{shown.name}</strong> ({shown.year}): {formatValue(shown.value, unit, decimals)}{onOpenPoint && selected && shown.name === selected.name && shown.year === selected.year ? ' — double-click / double-tap to open the full profile →' : ''}</p> : null}
     </div>);
 }

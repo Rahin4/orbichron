@@ -282,7 +282,7 @@ export default function ComparePage() {
 
   if (catalogQuery.isLoading) return <Loading label="Loading catalogue…" />;
   if (catalogQuery.isError || !catalog) {
-    return <ErrorBox message={catalogQuery.error?.message ?? 'Unknown error'} onRetry={() => catalogQuery.refetch()} />;
+    return <ErrorBox message={catalogQuery.error} onRetry={() => catalogQuery.refetch()} />;
   }
 
   const rowsByIndicator = new Map<string, Map<string, CompareResponse['rows'][number]>>();
@@ -429,7 +429,7 @@ export default function ComparePage() {
       {countries.length === 0 ? (
         <p className="state state-empty">Add at least one country to compare.</p>
       ) : compareQuery.isError && !compare ? (
-        <ErrorBox message={compareQuery.error?.message ?? 'Unknown error'} onRetry={() => compareQuery.refetch()} />
+        <ErrorBox message={compareQuery.error} onRetry={() => compareQuery.refetch()} />
       ) : compareQuery.isLoading && !compare ? (
         <Loading label="Loading comparison…" />
       ) : compare ? (
@@ -542,7 +542,7 @@ export default function ComparePage() {
             </div>
             {groupQuery.isError && !groupData ? (
               <ErrorBox
-                message={groupQuery.error?.message ?? 'Unknown error'}
+                message={groupQuery.error}
                 onRetry={() => groupQuery.refetch()}
               />
             ) : !groupData ? (

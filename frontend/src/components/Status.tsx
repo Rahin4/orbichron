@@ -1,4 +1,11 @@
 import type { ReactNode } from 'react';
+import { friendlyError } from '../api/client';
+
+/** Show a helpful message for a network failure instead of the raw
+ *  browser text ("Failed to fetch"). */
+export function friendlyMessage(error: unknown): string {
+  return error instanceof TypeError ? friendlyError(error) : error instanceof Error ? error.message : 'Unknown error';
+}
 
 export function Loading({ label = 'Loading data…' }: { label?: string }) {
   return (
@@ -13,13 +20,14 @@ export function ErrorBox({
   message,
   onRetry,
 }: {
-  message: string;
+  message: string | Error | null | undefined;
   onRetry?: () => void;
 }) {
+  const text = friendlyMessage(message ?? 'Unknown error');
   return (
     <div className="state state-error" role="alert">
       <p>
-        <strong>Could not load data.</strong> {message}
+        <strong>Could not load data.</strong> {text}
       </p>
       {onRetry ? (
         <button type="button" className="btn" onClick={onRetry}>

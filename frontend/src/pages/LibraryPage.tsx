@@ -102,7 +102,7 @@ export default function LibraryPage() {
 
   if (catalogQuery.isLoading) return <Loading label="Loading indicator catalogue…" />;
   if (catalogQuery.isError || !catalog) {
-    return <ErrorBox message={catalogQuery.error?.message ?? 'Unknown error'} onRetry={() => catalogQuery.refetch()} />;
+    return <ErrorBox message={catalogQuery.error} onRetry={() => catalogQuery.refetch()} />;
   }
 
   return (
